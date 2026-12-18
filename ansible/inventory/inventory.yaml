@@ -45,7 +45,6 @@ all:
     jellyfin-home-01:
       ansible_host: 192.168.178.98
     # home-srv-01: Home Assistant OS - KEIN SSH, keine Shell (aus der Inventory entfernt)
-    # nas-srv-01: geloescht (Server existiert nicht mehr)
 
     # PBS / PDM (auf pve-srv-01 / pve-srv-02)
     pbs-srv-01:
