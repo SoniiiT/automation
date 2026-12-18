@@ -74,27 +74,6 @@ all:
     rpi01:
       ansible_host: 192.168.178.4
 
-    # =========================================================================
-    # DECOMMISSIONED / STALE (auskommentiert - nicht migrieren, nicht erreichen)
-    # =========================================================================
-    # lxc-bind9:  (192.168.178.3) durch lxc-technitium ersetzt, stopped
-    # lxc-harbor: (192.168.178.42) decommissioned
-    # lxc-teleport-proxy: (192.168.178.48) decommissioned
-    # lxc-pve-helper-scripts: (192.168.178.53) decommissioned
-    # lxc-cosmos: (192.168.178.57) decommissioned
-    # lxc-cockpit: (192.168.178.58) decommissioned
-    # app-srv-01: (192.168.178.91) decommissioned
-    # app-srv-02: (192.168.178.92) decommissioned
-    # app-srv-03: (192.168.178.93) decommissioned
-    # cloud-srv-04: (Hetzner, powered off)
-
-    # Windows / nur Dokumentation (keine SSH-Linux-Ziele)
-    # dc-srv-01:
-    #   ansible_host: 192.168.178.80
-
-    # K3s Cluster (auskommentiert, nicht aktiv)
-    # k3s-soniiit-server01: { ansible_host: 192.168.178.11 }
-
   children:
     # --- Infrastructure Groups ---
     hypervisors:
