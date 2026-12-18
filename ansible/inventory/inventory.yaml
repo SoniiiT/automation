@@ -1,42 +1,39 @@
 all:
   hosts:
-    # --- Proxmox Server ---
+    # =========================================================================
+    # Proxmox Server (lokale LAN-IPs)
+    # =========================================================================
     pve-srv-01:
       ansible_host: 192.168.178.6
+    pve-srv-02:
+      ansible_host: 192.168.178.7
 
-    # --- LXC Hosts ---
-    lxc-bind9:
+    # =========================================================================
+    # LXC Hosts (laufend auf pve-srv-01, lokale IPs verifiziert 2026-12-18)
+    # =========================================================================
+    lxc-technitium:
       ansible_host: 192.168.178.3
     lxc-amp:
       ansible_host: 192.168.178.40
-    lxc-harbor:
-      ansible_host: 192.168.178.42
     lxc-wireguard:
       ansible_host: 192.168.178.45
     lxc-remotely:
       ansible_host: 192.168.178.46
-    lxc-teleport-proxy:
-      ansible_host: 192.168.178.48
     lxc-semaphore:
       ansible_host: 192.168.178.50
     lxc-omada:
       ansible_host: 192.168.178.51
     lxc-homelable:
       ansible_host: 192.168.178.52
-    lxc-pve-helper-scripts:
-      ansible_host: 192.168.178.53
-    lxc-cosmos:
-      ansible_host: 192.168.178.57
-    lxc-cockpit:
-      ansible_host: 192.168.178.58
     github-runner-packer:
       ansible_host: 192.168.178.72
     github-runner-terraform:
       ansible_host: 192.168.178.70
 
-    # --- VM Hosts ---
-
-    # Docker Servers
+    # =========================================================================
+    # VM Hosts (laufend, lokale IPs verifiziert 2026-12-18)
+    # =========================================================================
+    # Docker Servers (auf pve-srv-01)
     docker-srv-01:
       ansible_host: 192.168.178.30
     docker-srv-02:
@@ -44,43 +41,65 @@ all:
     docker-srv-03:
       ansible_host: 192.168.178.32
 
-    # App Servers
-    app-srv-01:
-      ansible_host: 192.168.178.91
-    app-srv-02:
-      ansible_host: 192.168.178.92
-    app-srv-03:
-      ansible_host: 192.168.178.93
-
-    # Windows / Home Automation (keine SSH-Linux-Ziele, nur Dokumentation)
-    dc-srv-01:
-      ansible_host: 192.168.178.80
+    # Home / Media (auf pve-srv-01)
+    jellyfin-home-01:
+      ansible_host: 192.168.178.98
     home-srv-01:
       ansible_host: 192.168.178.8
 
-    # K3s Cluster
-    # k3s-soniiit-server01:
-    #   ansible_host: 192.168.178.11
-    # k3s-soniiit-server02:
-    #   ansible_host: 192.168.178.12
-    # k3s-soniiit-server03:
-    #   ansible_host: 192.168.178.13
-    # k3s-soniiit-agent01:
-    #   ansible_host: 192.168.178.20
-    # k3s-soniiit-agent02:
-    #   ansible_host: 192.168.178.21
-    # k3s-soniiit-agent03:
-    #   ansible_host: 192.168.178.22
+    # PBS / PDM (auf pve-srv-01 / pve-srv-02)
+    pbs-srv-01:
+      ansible_host: 192.168.178.11
+    pbs-srv-02:
+      ansible_host: 192.168.178.12
+    pdm-srv-01:
+      ansible_host: 192.168.178.19
 
-    # Home Servers
-    jellyfin-home-01:
-      ansible_host: 192.168.178.98
+    # Hermes / Agents (auf pve-srv-02)
+    hermes-srv-01:
+      ansible_host: 192.168.178.9
+    # opencode-srv-01: KEINE lokale IPv4 gefunden (nur Tailscale 100.64.0.9
+    #   + link-local im ARP) -> nicht als lokaler Host eintragbar. Falls Zugriff
+    #   noetig, siehe Gruppe 'opencode' fuer Tailscale-Weg.
+
+    # =========================================================================
+    # Cloud Server (Hetzner, ueber lxc-wireguard als Jump-Host, WG 10.0.0.0/24)
+    # =========================================================================
+    cloud-srv-01:
+      ansible_host: 10.0.0.4
+    cloud-srv-02:
+      ansible_host: 10.0.0.6
+    cloud-srv-03:
+      ansible_host: 10.0.0.7
+
+    # Raspberry Pi (Home Automation)
     rpi01:
       ansible_host: 192.168.178.4
 
-    # --- Network Attached Storage (NAS) ---
+    # Network Attached Storage (TrueNAS)
     nas-srv-01:
-      ansible_host: 192.168.178.56
+      ansible_host: 192.168.178.10
+
+    # =========================================================================
+    # DECOMMISSIONED / STALE (auskommentiert - nicht migrieren, nicht erreichen)
+    # =========================================================================
+    # lxc-bind9:  (192.168.178.3) durch lxc-technitium ersetzt, stopped
+    # lxc-harbor: (192.168.178.42) decommissioned
+    # lxc-teleport-proxy: (192.168.178.48) decommissioned
+    # lxc-pve-helper-scripts: (192.168.178.53) decommissioned
+    # lxc-cosmos: (192.168.178.57) decommissioned
+    # lxc-cockpit: (192.168.178.58) decommissioned
+    # app-srv-01: (192.168.178.91) decommissioned
+    # app-srv-02: (192.168.178.92) decommissioned
+    # app-srv-03: (192.168.178.93) decommissioned
+    # cloud-srv-04: (Hetzner, powered off)
+
+    # Windows / nur Dokumentation (keine SSH-Linux-Ziele)
+    # dc-srv-01:
+    #   ansible_host: 192.168.178.80
+
+    # K3s Cluster (auskommentiert, nicht aktiv)
+    # k3s-soniiit-server01: { ansible_host: 192.168.178.11 }
 
   children:
     # --- Infrastructure Groups ---
@@ -92,29 +111,20 @@ all:
             ansible_become: false
           hosts:
             pve-srv-01:
-        # esxi:
-        #   vars:
-        #     ansible_user: root
-        #   hosts:
-        #     esxi-srv-01:
+            pve-srv-02:
 
     lxc_hosts:
       vars:
         ansible_user: root
         ansible_become: false
       hosts:
-        lxc-bind9:
+        lxc-technitium:
         lxc-amp:
-        lxc-harbor:
         lxc-wireguard:
         lxc-remotely:
-        lxc-teleport-proxy:
         lxc-semaphore:
         lxc-omada:
         lxc-homelable:
-        lxc-pve-helper-scripts:
-        lxc-cosmos:
-        lxc-cockpit:
         github-runner-packer:
         github-runner-terraform:
 
@@ -122,45 +132,46 @@ all:
       vars:
         ansible_user: soniiit
       hosts:
-        app-srv-01:
-        app-srv-02:
-        app-srv-03:
         docker-srv-01:
         docker-srv-02:
         docker-srv-03:
         jellyfin-home-01:
+        hermes-srv-01:
+        home-srv-01:
 
-    windows_hosts:
+    # --- Cloud (eigene Domäne, ueber WireGuard-Jump-Host) ---
+    cloud_servers:
       vars:
-        ansible_connection: winrm
-        ansible_winrm_server_cert_validation: ignore
+        ansible_user: root
+        ansible_ssh_common_args: >-
+          -o ProxyJump=root@192.168.178.45
       hosts:
-        dc-srv-01:
+        cloud-srv-01:
+        cloud-srv-02:
+        cloud-srv-03:
 
     home_automation:
       vars:
-        ansible_user: root
+        ansible_user: soniiit
       hosts:
+        rpi01:
         home-srv-01:
 
-    # --- Functional Groups ---
-    application_servers:
+    nas:
+      vars:
+        ansible_user: soniiit
       hosts:
-        app-srv-01:
-        app-srv-02:
-        app-srv-03:
+        nas-srv-01:
 
-    #demo_servers:
-    #  hosts:
-    #    srv-demo-01:
-    #    srv-demo-02:
-
+    # --- Functional Groups ---
     docker_servers:
       hosts:
-        lxc-bind9:
-        lxc-harbor:
+        lxc-amp:
         lxc-wireguard:
         lxc-remotely:
+        lxc-semaphore:
+        lxc-omada:
+        lxc-homelable:
         docker-srv-01:
         docker-srv-02:
         docker-srv-03:
@@ -170,31 +181,11 @@ all:
         github-runner-packer:
         github-runner-terraform:
 
-    nas:
-      vars:
-        ansible_user: soniiit
+    # --- Backup / Monitoring ---
+    pbs_servers:
       hosts:
-        nas-srv-01:
-
-    physical_hosts:
-      vars:
-        ansible_user: soniiit
+        pbs-srv-01:
+        pbs-srv-02:
+    pdm_servers:
       hosts:
-        rpi01:
-
-    # k3s_cluster:
-    #   vars:
-    #     kubernetes_vip: 192.168.178.10
-    #     kubernetes_interface: eth0
-    #     kubernetes_range_global: 192.168.178.30-192.168.178.39
-    #   children:
-    #     k3s_servers:
-    #       hosts:
-    #         k3s-soniiit-server01:
-    #         k3s-soniiit-server02:
-    #         k3s-soniiit-server03:
-    #     k3s_agents:
-    #       hosts:
-    #         k3s-soniiit-agent01:
-    #         k3s-soniiit-agent02:
-    #         k3s-soniiit-agent03:
+        pdm-srv-01:

@@ -1,0 +1,4 @@
+---
+# hermes-srv-01: Sophias Host, SSH-Zugang nur als root
+ansible_user: root
+ansible_become: false
