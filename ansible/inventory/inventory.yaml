@@ -44,8 +44,8 @@ all:
     # Home / Media (auf pve-srv-01)
     jellyfin-home-01:
       ansible_host: 192.168.178.98
-    home-srv-01:
-      ansible_host: 192.168.178.8
+    # home-srv-01: Home Assistant OS - KEIN SSH, keine Shell (aus der Inventory entfernt)
+    # nas-srv-01: geloescht (Server existiert nicht mehr)
 
     # PBS / PDM (auf pve-srv-01 / pve-srv-02)
     pbs-srv-01:
@@ -58,9 +58,8 @@ all:
     # Hermes / Agents (auf pve-srv-02)
     hermes-srv-01:
       ansible_host: 192.168.178.9
-    # opencode-srv-01: KEINE lokale IPv4 gefunden (nur Tailscale 100.64.0.9
-    #   + link-local im ARP) -> nicht als lokaler Host eintragbar. Falls Zugriff
-    #   noetig, siehe Gruppe 'opencode' fuer Tailscale-Weg.
+    opencode-srv-01:
+      ansible_host: 192.168.178.20
 
     # =========================================================================
     # Cloud Server (Hetzner, ueber lxc-wireguard als Jump-Host, WG 10.0.0.0/24)
@@ -75,10 +74,6 @@ all:
     # Raspberry Pi (Home Automation)
     rpi01:
       ansible_host: 192.168.178.4
-
-    # Network Attached Storage (TrueNAS)
-    nas-srv-01:
-      ansible_host: 192.168.178.10
 
     # =========================================================================
     # DECOMMISSIONED / STALE (auskommentiert - nicht migrieren, nicht erreichen)
@@ -137,7 +132,7 @@ all:
         docker-srv-03:
         jellyfin-home-01:
         hermes-srv-01:
-        home-srv-01:
+        opencode-srv-01:
 
     # --- Cloud (eigene Domäne, ueber WireGuard-Jump-Host) ---
     cloud_servers:
@@ -155,13 +150,6 @@ all:
         ansible_user: soniiit
       hosts:
         rpi01:
-        home-srv-01:
-
-    nas:
-      vars:
-        ansible_user: soniiit
-      hosts:
-        nas-srv-01:
 
     # --- Functional Groups ---
     docker_servers:
