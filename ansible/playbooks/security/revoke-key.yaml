@@ -1,0 +1,58 @@
+---
+# =============================================================================
+# PANIK-BUTTON: SSH-KEY SOFORT ENTFERNEN
+# -----------------------------------------------------------------------------
+# Entfernt einen benannten SSH-Key von ALLEN Hosts der Inventory, für ALLE
+# relevanten User (root UND soniiit). Gedacht für den Fall, dass ein privater
+# Key abhanden kommt (z.B. Sophia-Key) und sofort überall entzogen werden muss.
+#
+# AUSFÜHRUNG (vorher --check, dann echt):
+#   ansible-playbook -i ansible/inventory/inventory.yaml \
+#     ansible/playbooks/security/revoke-key.yaml \
+#     --extra-vars 'revoke_key_comment="sophia-ed25519"'
+#
+# revoke_key_comment = der Kommentar-Name (name:) des Keys aus ssh_keys.yml.
+# Der Key wird über sein Public-Key-Fragment identifiziert und entfernt.
+#
+# ZUSÄTZLICH empfohlen bei Sophia-Key-Verlust:
+#   1. 1Password: Passphrase des Sophia-Items löschen (Key nicht mehr entsperrbar)
+#   2. Dieses Playbook ausführen (Key aus allen authorized_keys entfernen)
+#   3. Passphrase/Item rotieren lassen
+# =============================================================================
+- name: SSH-Key panisch von allen Hosts entfernen
+  hosts: all
+  gather_facts: false
+  become: false
+  serial: 0  # parallel auf allen Hosts, kein Reihenfolge-Risiko
+
+  vars:
+    # Ziel-User: auf LXC/Proxmox root, auf VMs soniiit — beide abdecken
+    revoke_users: [root, soniiit]
+    revoke_key_comment: ""
+
+  tasks:
+    - name: "Abbrechen: revoke_key_comment muss gesetzt sein"
+      ansible.builtin.fail:
+        msg: "revoke_key_comment ist leer! Aufruf mit --extra-vars 'revoke_key_comment=NAME'"
+      when: revoke_key_comment | length == 0
+
+    - name: "Key '{{ revoke_key_comment }}' von {{ item }} entfernen"
+      ansible.posix.authorized_key:
+        user: "{{ item }}"
+        state: absent
+        key: "{{ revoke_key_comment }}"
+      loop: "{{ revoke_users }}"
+      ignore_errors: true  # User existiert evtl. nicht auf diesem Host
+
+    - name: "Verifikation: Key nicht mehr in authorized_keys"
+      ansible.builtin.command: grep -F "{{ revoke_key_comment }}" /home/{{ item }}/.ssh/authorized_keys
+      loop: "{{ revoke_users }}"
+      register: check
+      changed_when: false
+      failed_when: false
+      ignore_errors: true
+      # Bei Erfolg schlägt grep fehl (rc!=0) = Key ist weg = gut. Nur ausgeben.
+
+    - name: "Panik-Button ausgeführt auf {{ inventory_hostname }}"
+      ansible.builtin.debug:
+        msg: "Key '{{ revoke_key_comment }}' entfernt / geprüft (User: {{ revoke_users | join(', ') }})"

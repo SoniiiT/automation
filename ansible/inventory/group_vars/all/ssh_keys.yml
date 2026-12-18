@@ -1,0 +1,46 @@
+# =============================================================================
+# ZENTRALE SSH-KEY-VERWALTUNG  (Source of Truth)
+# -----------------------------------------------------------------------------
+# Hier entscheidest du (Tony), welche SSH-Public-Keys welchem User auf welchen
+# Hosts erlaubt sind. Die Playbooks in playbooks/security/ setzen/entfernen die
+# authorized_keys genau nach dieser Definition (idempotent, kein Override).
+#
+# SO FUNKTIONIERT ES:
+#   - Keys HIER eintragen/entfernen   ->  Playbook "manage-ssh-keys.yaml" ausfuehren
+#   - Nur HINZUFUEGEN (bestehende Keys bleiben)  ->  standard
+#   - Alter Key ueberall ENTFERNEN    ->  Playbook "revoke-key.yaml" (Panik-Button)
+#
+# WICHTIG: Es stehen hier NUR PUBLIC-Keys. Private Keys gehoeren NICHT in dieses
+# Repo (und niemals in git). Private Keys liegen auf lxc-semaphore bzw. in
+# 1Password (Sophia-Key: Passphrase in der Vault).
+# =============================================================================
+
+# --- Schlüssel-Domänen (Trennung nach Vertrauensgrenze) ----------------------
+# Drei Homelab-Identitäten (gleiche Server, eigene Keys, einzeln widerrufbar):
+#   - root    : Admin-Zugang auf Homelab-Hosts (Proxmox, LXC, etc.)
+#   - soniiit : normaler User-Zugang auf VMs (docker-srv-*, jellyfin, app-srv)
+#   - sophia  : Sophias Betriebs-Key (Homelab), als root autorisiert
+# Eine separate Cloud-Domäne (cloud-srv-01/02/03) wird ggf. später ergänzt.
+
+ssh_key_domains:
+  root:
+    users:
+      - name: root
+        keys:
+          # TODO: Ed25519-Public-Key von root (nach Key-Generierung eintragen)
+          # - name: "root-ed25519"
+          #   key: "ssh-ed25519 AAAA..."
+  soniiit:
+    users:
+      - name: soniiit
+        keys:
+          # TODO: Ed25519-Public-Key von soniiit
+          # - name: "soniiit-ed25519"
+          #   key: "ssh-ed25519 AAAA..."
+  sophia:
+    users:
+      - name: root
+        keys:
+          # TODO: Ed25519-Public-Key von Sophia (Homelab-Betriebs-Key)
+          # - name: "sophia-ed25519"
+          #   key: "ssh-ed25519 AAAA..."

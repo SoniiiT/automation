@@ -1,0 +1,48 @@
+---
+# =============================================================================
+# SSH-KEYS VERWALTEN (Hinzufügen, idempotent)
+# -----------------------------------------------------------------------------
+# Setzt die authorized_keys genau nach inventory/group_vars/all/ssh_keys.yml.
+#   - FÜGT die dort definierten Keys hinzu (exclusive: false -> bestehende
+#     Keys, z.B. der alte RSA-Key, bleiben unangetastet)
+#   - Läuft idempotent: mehrmaliges Ausführen ändert nichts.
+#
+# USE-CASES:
+#   - Neuen Key (root/soniiit/sophia) auf allen Hosts verteilen
+#   - Nach Key-Generierung: Keys in ssh_keys.yml eintragen, Playbook laufen lassen
+#
+# KEINE Keys entfernen! Dafür gibt es revoke-key.yaml (Panik-Button).
+#
+# AUSFÜHRUNG (Semaphore oder CLI):
+#   ansible-playbook -i inventory/inventory.yaml \
+#     playbooks/security/manage-ssh-keys.yaml
+#   # Dry-Run zuerst:
+#   ansible-playbook ... --check --diff
+# =============================================================================
+- name: SSH-Keys nach zentraler Definition verteilen
+  hosts: all
+  gather_facts: true
+  become: false
+
+  tasks:
+    - name: "Homelab-Domäne für diesen Host bestimmen"
+      ansible.builtin.set_fact:
+        active_domain: "{{ 'root' if ansible_user == 'root' else 'soniiit' }}"
+
+    # Iteriert über alle definierten User/Keys der Domäne und fügt die hinzu,
+    # deren Ziel-User dem aktuellen SSH-User dieses Hosts entspricht.
+    - name: "SSH-Key hinzufügen (User {{ item[0].name }}, Key {{ item[1].name }})"
+      ansible.posix.authorized_key:
+        user: "{{ item[0].name }}"
+        state: present
+        key: "{{ item[1].key }}"
+        exclusive: false
+        comment: "{{ item[1].name }}"
+      loop: >-
+        {{ ssh_key_domains[active_domain].users | subelements('keys', skip_missing=True) }}
+      when: item[0].name == ansible_user
+      register: key_added
+
+    - name: "Zusammenfassung ({{ inventory_hostname }})"
+      ansible.builtin.debug:
+        msg: "User {{ ansible_user }}: {{ key_added.results | length }} Key(s) verarbeitet"
