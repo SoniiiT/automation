@@ -26,7 +26,7 @@ ssh_key_domains:
     users:
       - name: root
         keys:
-          - name: "root-ed25519"        # Tonys Homelab-Root-Key
+          - name: "root-ed25519"        # Tonys Homelab-Root-Key (SSH-Root)
             key: "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJ3YzeZXPuA8/ug8+OQwRw0ajQpUACvqICsH2V5qCTxu"
           - name: "sophia-root-ed25519" # Sophias Homelab-Root-Key (SSH-Sophia-Root)
             key: "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAINl70WY3bPCE+G4ht8eY2+LUdNWBmXL1wLvupAcfMixW"
@@ -34,7 +34,7 @@ ssh_key_domains:
     users:
       - name: soniiit
         keys:
-          - name: "soniiit-ed25519"     # Tonys VM-Key
+          - name: "soniiit-ed25519"     # Tonys VM-Key (SSH-SoniiiT)
             key: "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIPGmTGYuBSoEXPLZpM4kaltYuX/Q36DE3qXhAvl+JobU"
           - name: "sophia-ed25519"      # Sophias VM-Key (SSH-Sophia)
             key: "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHrAXode4FwXjQ459jEH6sp2W8vq7MbXhhwLgyupyuN/"
@@ -42,7 +42,7 @@ ssh_key_domains:
     users:
       - name: root
         keys:
-          - name: "vps-ed25519"         # Tonys Cloud/VPS-Key
+          - name: "vps-ed25519"         # Tonys Cloud/VPS-Key (SSH-VPS)
             key: "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIEW6CVPBk2zrUVrUpnZOM4vf64evVCDQXrflBv+FApDV"
           - name: "sophia-vps-ed25519"  # Sophias Cloud/VPS-Key (SSH-Sophia-VPS)
             key: "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOLFQpdXj8Vcm6ROQC1TLbKucHsSFb5y3OXyyGFfJrh6"
