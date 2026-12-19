@@ -149,9 +149,13 @@ all:
 
     # --- Backup / Monitoring ---
     pbs_servers:
+      vars:
+        ansible_user: root
       hosts:
         pbs-srv-01:
         pbs-srv-02:
     pdm_servers:
+      vars:
+        ansible_user: root
       hosts:
         pdm-srv-01:
