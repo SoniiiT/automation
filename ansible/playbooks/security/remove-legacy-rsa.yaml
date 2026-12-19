@@ -1,0 +1,52 @@
+---
+# =============================================================================
+# ALTEN RSA-CATCH-ALL-KEY ENTFERNEN
+# -----------------------------------------------------------------------------
+# Entfernt gezielt den Legacy-RSA-Catch-all-Key (Fingerprint
+# SHA256:fkzt6MSGAhQo0bM01AMhjvqDSn4NAVDKYE7BFlOjOMc) von allen Hosts.
+#
+# WICHTIG: Es wird NUR dieser eine Key entfernt (exakter Public-Key-Match via
+# authorized_key state=absent). Andere RSA-Keys (z.B. legitime Fremd-Keys wie
+# MSP-Docker-02/ITcares, Git-Keys) bleiben unangetastet.
+#
+# Der Key wird ueber seinen vollen Public-Key-String identifiziert, NICHT
+# pauschal per "ssh-rsa"-Muster geloescht.
+#
+# VORAUSSETZUNG: Die neuen Ed25519-Keys (root/soniiit/sophia/vps) sind bereits
+# auf allen Hosts autorisiert und per Sweep verifiziert (Agent-only).
+#
+# AUSFUEHRUNG:
+#   ansible-playbook -i inventory/inventory.yaml \
+#     playbooks/security/remove-legacy-rsa.yaml --check   # Dry-Run zuerst
+#   ansible-playbook -i inventory/inventory.yaml \
+#     playbooks/security/remove-legacy-rsa.yaml           # Echt
+# =============================================================================
+- name: Legacy-RSA-Catch-all-Key von allen Hosts entfernen
+  hosts: all
+  gather_facts: false
+  become: false
+
+  vars:
+    # Der exakte Public-Key des zu entfernenden Legacy-RSA-Catch-all.
+    legacy_rsa_key: "ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAACAQCwS2E+9u7DXG01ViDPKTObWcqb3MZ1+bkHrfOl2e0FokVv8QI6v0LtJgPc5i8eEunQlK29GsLmf9s1cKLN8LdgT7VXknSg2tsNtL1/nDFrSwRnuu5HJXmxjrdpPFyBSq5h/hOwwImhT5vSRdwfNF9Y4N0kwEghzu1/7JJDF8eAW66DBrBeMgz28U4IohCiRm+YvGhsvRfqeD9ztd+Wb0xcb485yotE8LnDAzGsfSwQ4GrOaoiLYdzZAVNiqXKrZhs7YpyvTu6ngnA+sGH+w0Igms++eF9ElQkfgz4LHVUdjVaySC41YWqE2nQacVqefEPcCIKnaAwRlvtBzBSXujCCI4//py/538SWLYrcmGjtNBKkBA0KVbPP+R7qq387Hr+bjjoXtIARsuqqj6gCzmYxrGiors84vt+dYMWNzTj9tvOVkNFpsIu3NER2e1yXgjVXSpPZDKERTCcDoNIwLI91+6EpMnXYz8MtH80CIHFJNSwflc5wud2ebSEGmSfGgJ0djAN4KWIhg/J+RgcZ/o/dvew6GxRYbv9EDZ3UXSaSEeKvjGLXAPV5MhQuIB1iavzV6CO3ntTKvqYHFyxSkWTXTyllGtsAj3N2DLA8CSnswsBXmO0FleEhjwAUzCA3itDK+/oBipPFbna3x0c+qcb8GJSsYpNIvTqdFb92DgUiPQ=="
+
+  tasks:
+    - name: "Legacy-RSA-Key von {{ ansible_user }} entfernen"
+      ansible.posix.authorized_key:
+        user: "{{ ansible_user }}"
+        state: absent
+        key: "{{ legacy_rsa_key }}"
+      register: rsa_removed
+
+    - name: "Verifikation: Key nicht mehr in authorized_keys (User {{ ansible_user }})"
+      ansible.builtin.command: grep -F "S2E+9u7DXG01ViDPKTObWcqb3MZ1" /root/.ssh/authorized_keys
+      become: false
+      register: verify
+      changed_when: false
+      failed_when: false
+      # Bei Erfolg schlaegt grep fehl (rc!=0) = Key weg = gut.
+      ignore_errors: true
+
+    - name: "Ergebnis ({{ inventory_hostname }}, {{ ansible_user }})"
+      ansible.builtin.debug:
+        msg: "Legacy-RSA-Key entfernt (Verifikation: {{ 'GUT - Key weg' if verify.rc != 0 else 'PROBLEM - Key noch da!' }})"
