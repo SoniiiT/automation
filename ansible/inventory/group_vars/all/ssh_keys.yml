@@ -11,36 +11,39 @@
 #   - Alter Key ueberall ENTFERNEN    ->  Playbook "revoke-key.yaml" (Panik-Button)
 #
 # WICHTIG: Es stehen hier NUR PUBLIC-Keys. Private Keys gehoeren NICHT in dieses
-# Repo (und niemals in git). Private Keys liegen auf lxc-semaphore bzw. in
-# 1Password (Sophia-Key: Passphrase in der Vault).
+# Repo (und niemals in git). Die privaten Keys liegen in 1Password:
+#   - SSH-Root, SSH-SoniiiT, SSH-Sophia, SSH-VPS
 # =============================================================================
 
 # --- Schlüssel-Domänen (Trennung nach Vertrauensgrenze) ----------------------
-# Drei Homelab-Identitäten (gleiche Server, eigene Keys, einzeln widerrufbar):
+# Homelab-Identitaeten (gleiche Server, eigene Keys, einzeln widerrufbar):
 #   - root    : Admin-Zugang auf Homelab-Hosts (Proxmox, LXC, etc.)
-#   - soniiit : normaler User-Zugang auf VMs (docker-srv-*, jellyfin, app-srv)
+#   - soniiit : normaler User-Zugang auf VMs (docker-srv-*, jellyfin, etc.)
 #   - sophia  : Sophias Betriebs-Key (Homelab), als root autorisiert
-# Eine separate Cloud-Domäne (cloud-srv-01/02/03) wird ggf. später ergänzt.
+# Cloud (vps): eigene Domäne fuer cloud-srv-01/02/03 (ueber WireGuard-Jump)
 
 ssh_key_domains:
   root:
     users:
       - name: root
         keys:
-          # TODO: Ed25519-Public-Key von root (nach Key-Generierung eintragen)
-          # - name: "root-ed25519"
-          #   key: "ssh-ed25519 AAAA..."
+          - name: "root-ed25519"
+            key: "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJ3YzeZXPuA8/ug8+OQwRw0ajQpUACvqICsH2V5qCTxu"
   soniiit:
     users:
       - name: soniiit
         keys:
-          # TODO: Ed25519-Public-Key von soniiit
-          # - name: "soniiit-ed25519"
-          #   key: "ssh-ed25519 AAAA..."
+          - name: "soniiit-ed25519"
+            key: "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIPGmTGYuBSoEXPLZpM4kaltYuX/Q36DE3qXhAvl+JobU"
   sophia:
     users:
       - name: root
         keys:
-          # TODO: Ed25519-Public-Key von Sophia (Homelab-Betriebs-Key)
-          # - name: "sophia-ed25519"
-          #   key: "ssh-ed25519 AAAA..."
+          - name: "sophia-ed25519"
+            key: "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHrAXode4FwXjQ459jEH6sp2W8vq7MbXhhwLgyupyuN/"
+  cloud:
+    users:
+      - name: root
+        keys:
+          - name: "vps-ed25519"
+            key: "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIEW6CVPBk2zrUVrUpnZOM4vf64evVCDQXrflBv+FApDV"

@@ -7,8 +7,13 @@
 #     Keys, z.B. der alte RSA-Key, bleiben unangetastet)
 #   - Läuft idempotent: mehrmaliges Ausführen ändert nichts.
 #
+# DOMÄNEN-AUSWAHL (pro Host):
+#   - Homelab-Hosts mit root   ->  root-Key UND Sophia-Key  (root/sophia-Domäne)
+#   - Homelab-VMs mit soniiit  ->  soniiit-Key             (soniiit-Domäne)
+#   - Cloud-Server (cloud_servers-Gruppe, root) ->  vps-Key (cloud-Domäne)
+#
 # USE-CASES:
-#   - Neuen Key (root/soniiit/sophia) auf allen Hosts verteilen
+#   - Neuen Key (root/soniiit/sophia/vps) auf allen Hosts verteilen
 #   - Nach Key-Generierung: Keys in ssh_keys.yml eintragen, Playbook laufen lassen
 #
 # KEINE Keys entfernen! Dafür gibt es revoke-key.yaml (Panik-Button).
@@ -25,24 +30,35 @@
   become: false
 
   tasks:
-    - name: "Homelab-Domäne für diesen Host bestimmen"
+    - name: "Aktive Domänen für diesen Host bestimmen"
       ansible.builtin.set_fact:
-        active_domain: "{{ 'root' if ansible_user == 'root' else 'soniiit' }}"
+        active_domains: "{{ ['cloud'] if 'cloud_servers' in group_names else (['root', 'sophia'] if ansible_user == 'root' else ['soniiit']) }}"
 
-    # Iteriert über alle definierten User/Keys der Domäne und fügt die hinzu,
-    # deren Ziel-User dem aktuellen SSH-User dieses Hosts entspricht.
-    - name: "SSH-Key hinzufügen (User {{ item[0].name }}, Key {{ item[1].name }})"
+    # Baut die flache Liste aller [user, key]-Paare aus den aktiven Domänen.
+    - name: "Key-Paare der aktiven Domänen sammeln"
+      ansible.builtin.set_fact:
+        all_key_pairs: >-
+          {%- set ns = namespace(pairs=[]) -%}
+          {%- for d in active_domains -%}
+          {%-   for u in ssh_key_domains[d]['users'] -%}
+          {%-     for k in (u['keys'] or []) -%}
+          {%-       set _ = ns.pairs.append([u, k]) -%}
+          {%-     endfor -%}
+          {%-   endfor -%}
+          {%- endfor -%}
+          {{ ns.pairs }}
+
+    - name: "SSH-Key hinzufügen (User des Hosts, Key laut Definition)"
       ansible.posix.authorized_key:
         user: "{{ item[0].name }}"
         state: present
         key: "{{ item[1].key }}"
         exclusive: false
         comment: "{{ item[1].name }}"
-      loop: >-
-        {{ ssh_key_domains[active_domain].users | subelements('keys', skip_missing=True) }}
+      loop: "{{ all_key_pairs }}"
       when: item[0].name == ansible_user
       register: key_added
 
     - name: "Zusammenfassung ({{ inventory_hostname }})"
       ansible.builtin.debug:
-        msg: "User {{ ansible_user }}: {{ key_added.results | length }} Key(s) verarbeitet"
+        msg: "User {{ ansible_user }}, Domänen {{ active_domains | join(', ') }}: {{ key_added.results | length }} Key(s) verarbeitet"
