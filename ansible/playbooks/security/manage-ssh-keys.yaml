@@ -59,6 +59,11 @@
       when: item[0].name == ansible_user
       register: key_added
 
+    # Sammelt die Namen der Keys, die für den aktuellen User angewendet wurden.
+    - name: "Angewendete Key-Namen bestimmen"
+      ansible.builtin.set_fact:
+        applied_key_names: "{{ all_key_pairs | selectattr('0.name', 'equalto', ansible_user) | map(attribute='1.name') | list }}"
+
     - name: "Zusammenfassung ({{ inventory_hostname }})"
       ansible.builtin.debug:
-        msg: "User {{ ansible_user }}, Domänen {{ active_domains | join(', ') }}: {{ key_added.results | length }} Key(s) verarbeitet"
+        msg: "User {{ ansible_user }}, Domänen {{ active_domains | join(', ') }}: {{ applied_key_names | join(', ') }}"
