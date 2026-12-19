@@ -11,39 +11,38 @@
 #   - Alter Key ueberall ENTFERNEN    ->  Playbook "revoke-key.yaml" (Panik-Button)
 #
 # WICHTIG: Es stehen hier NUR PUBLIC-Keys. Private Keys gehoeren NICHT in dieses
-# Repo (und niemals in git). Die privaten Keys liegen in 1Password:
-#   - SSH-Root, SSH-SoniiiT, SSH-Sophia, SSH-VPS
+# Repo (und niemals in git). Die privaten Keys liegen in 1Password (Hermes Vault):
+#   Tonys Keys:    SSH-Root, SSH-SoniiiT, SSH-VPS
+#   Sophias Keys:  SSH-Sophia, SSH-Sophia-Root, SSH-Sophia-VPS
+#
+# DOMAENEN (je Segment sind Tonys UND Sophias Key autorisiert):
+#   root   : Homelab-root (Proxmox, LXC, hermes, github-runner) - Tonys + Sophias Root-Key
+#   soniiit: Homelab-VMs (docker-srv-*, jellyfin, opencode)      - Tonys + Sophias VM-Key
+#   cloud  : Cloud-Server (cloud-srv-01/02/03)                   - Tonys + Sophias VPS-Key
 # =============================================================================
-
-# --- Schlüssel-Domänen (Trennung nach Vertrauensgrenze) ----------------------
-# Homelab-Identitaeten (gleiche Server, eigene Keys, einzeln widerrufbar):
-#   - root    : Admin-Zugang auf Homelab-Hosts (Proxmox, LXC, etc.)
-#   - soniiit : normaler User-Zugang auf VMs (docker-srv-*, jellyfin, etc.)
-#   - sophia  : Sophias Betriebs-Key (Homelab), als root autorisiert
-# Cloud (vps): eigene Domäne fuer cloud-srv-01/02/03 (ueber WireGuard-Jump)
 
 ssh_key_domains:
   root:
     users:
       - name: root
         keys:
-          - name: "root-ed25519"
+          - name: "root-ed25519"        # Tonys Homelab-Root-Key
             key: "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJ3YzeZXPuA8/ug8+OQwRw0ajQpUACvqICsH2V5qCTxu"
+          - name: "sophia-root-ed25519" # Sophias Homelab-Root-Key (SSH-Sophia-Root)
+            key: "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAINl70WY3bPCE+G4ht8eY2+LUdNWBmXL1wLvupAcfMixW"
   soniiit:
     users:
       - name: soniiit
         keys:
-          - name: "soniiit-ed25519"
+          - name: "soniiit-ed25519"     # Tonys VM-Key
             key: "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIPGmTGYuBSoEXPLZpM4kaltYuX/Q36DE3qXhAvl+JobU"
-  sophia:
-    users:
-      - name: root
-        keys:
-          - name: "sophia-ed25519"
+          - name: "sophia-ed25519"      # Sophias VM-Key (SSH-Sophia)
             key: "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHrAXode4FwXjQ459jEH6sp2W8vq7MbXhhwLgyupyuN/"
   cloud:
     users:
       - name: root
         keys:
-          - name: "vps-ed25519"
+          - name: "vps-ed25519"         # Tonys Cloud/VPS-Key
             key: "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIEW6CVPBk2zrUVrUpnZOM4vf64evVCDQXrflBv+FApDV"
+          - name: "sophia-vps-ed25519"  # Sophias Cloud/VPS-Key (SSH-Sophia-VPS)
+            key: "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOLFQpdXj8Vcm6ROQC1TLbKucHsSFb5y3OXyyGFfJrh6"
