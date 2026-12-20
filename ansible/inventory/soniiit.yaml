@@ -16,6 +16,8 @@ all:
       vars:
         ansible_user: soniiit
         ansible_become: false
+        # Private Key als Datei auf lxc-semaphore (~/.ssh). Store-Key ignoriert.
+        ansible_ssh_private_key_file: ~/.ssh/id_ed25519_soniiit
       children:
         vm_hosts:
           hosts:

@@ -17,6 +17,8 @@ all:
       vars:
         ansible_user: root
         ansible_become: false
+        # Private Key als Datei auf lxc-semaphore (~/.ssh). Store-Key ignoriert.
+        ansible_ssh_private_key_file: ~/.ssh/id_ed25519_vps
         ansible_ssh_common_args: >-
           -o ProxyJump=root@192.168.178.45
       hosts:
