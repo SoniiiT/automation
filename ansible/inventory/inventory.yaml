@@ -82,7 +82,7 @@ all:
           vars:
             ansible_user: root
             ansible_become: false
-            ansible_ssh_private_key_file: ~/.ssh/id_ed25519_root
+            ansible_ssh_private_key_file: /root/.ssh/id_ed25519_root
           hosts:
             pve-srv-01:
             pve-srv-02:
@@ -91,7 +91,7 @@ all:
       vars:
         ansible_user: root
         ansible_become: false
-        ansible_ssh_private_key_file: ~/.ssh/id_ed25519_root
+        ansible_ssh_private_key_file: /root/.ssh/id_ed25519_root
       hosts:
         lxc-technitium:
         lxc-pelican:
@@ -107,7 +107,7 @@ all:
     vm_hosts:
       vars:
         ansible_user: soniiit
-        ansible_ssh_private_key_file: ~/.ssh/id_ed25519_soniiit
+        ansible_ssh_private_key_file: /root/.ssh/id_ed25519_soniiit
       hosts:
         docker-srv-01:
         docker-srv-02:
@@ -120,10 +120,10 @@ all:
     cloud_servers:
       vars:
         ansible_user: root
-        ansible_ssh_private_key_file: ~/.ssh/id_ed25519_vps
+        ansible_ssh_private_key_file: /root/.ssh/id_ed25519_vps
         # Jump-Host (lxc-wireguard) gehoert zum root-Segment -> root-Key
         ansible_ssh_common_args: >-
-          -o ProxyCommand="ssh -W %h:%p -i ~/.ssh/id_ed25519_root -o StrictHostKeyChecking=accept-new root@192.168.178.45"
+          -o ProxyCommand="ssh -W %h:%p -i /root/.ssh/id_ed25519_root -o StrictHostKeyChecking=accept-new root@192.168.178.45"
       hosts:
         cloud-srv-01:
         cloud-srv-02:
@@ -132,7 +132,7 @@ all:
     home_automation:
       vars:
         ansible_user: soniiit
-        ansible_ssh_private_key_file: ~/.ssh/id_ed25519_soniiit
+        ansible_ssh_private_key_file: /root/.ssh/id_ed25519_soniiit
       hosts:
         rpi01:
 
@@ -157,13 +157,13 @@ all:
     pbs_servers:
       vars:
         ansible_user: root
-        ansible_ssh_private_key_file: ~/.ssh/id_ed25519_root
+        ansible_ssh_private_key_file: /root/.ssh/id_ed25519_root
       hosts:
         pbs-srv-01:
         pbs-srv-02:
     pdm_servers:
       vars:
         ansible_user: root
-        ansible_ssh_private_key_file: ~/.ssh/id_ed25519_root
+        ansible_ssh_private_key_file: /root/.ssh/id_ed25519_root
       hosts:
         pdm-srv-01:
