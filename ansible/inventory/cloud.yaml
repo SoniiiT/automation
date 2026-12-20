@@ -1,0 +1,28 @@
+---
+# =============================================================================
+# SEGMENT-INVENTAR: CLOUD-DOMÄNE (Hetzner)
+# -----------------------------------------------------------------------------
+# Cloud-Server, erreicht als `root` über den WireGuard-Jump-Host
+# (lxc-wireguard, 192.168.178.45). Semaphore nutzt dieses Inventar zusammen
+# mit dem SSH-Key `ssh-key-vps` — jeder Segment-Key liegt nur transient im Job
+# (Semaphore-Key-Store), nie dauerhaft auf der Platte.
+# Siehe docs/ssh-key-migration.md.
+#
+# Gruppennamen SO, dass manage-ssh-keys.yaml die Domäne über group_names
+# ('cloud_servers') korrekt als cloud-Domäne erkennt.
+# =============================================================================
+all:
+  children:
+    cloud_servers:
+      vars:
+        ansible_user: root
+        ansible_become: false
+        ansible_ssh_common_args: >-
+          -o ProxyJump=root@192.168.178.45
+      hosts:
+        cloud-srv-01:
+          ansible_host: 10.0.0.4
+        cloud-srv-02:
+          ansible_host: 10.0.0.6
+        cloud-srv-03:
+          ansible_host: 10.0.0.7

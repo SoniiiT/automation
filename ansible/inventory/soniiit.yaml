@@ -1,0 +1,35 @@
+---
+# =============================================================================
+# SEGMENT-INVENTAR: SONIIIT-DOMÄNE
+# -----------------------------------------------------------------------------
+# Homelab-VMs und Raspberry Pi, auf denen Ansible als `soniiit` läuft.
+# Semaphore nutzt dieses Inventar zusammen mit dem SSH-Key `ssh-key-soniiit` —
+# jeder Segment-Key liegt nur transient im Job (Semaphore-Key-Store), nie dauerhaft
+# auf der Platte. Siehe docs/ssh-key-migration.md.
+#
+# hermes-srv-01 ist hier BEWUSST NICHT: dessen SSH-Zugang ist nur als root
+# (host_var), gehört also ins root-Segment (root.yaml).
+# =============================================================================
+all:
+  children:
+    soniiit_segment:
+      vars:
+        ansible_user: soniiit
+        ansible_become: false
+      children:
+        vm_hosts:
+          hosts:
+            docker-srv-01:
+              ansible_host: 192.168.178.30
+            docker-srv-02:
+              ansible_host: 192.168.178.31
+            docker-srv-03:
+              ansible_host: 192.168.178.32
+            jellyfin-home-01:
+              ansible_host: 192.168.178.98
+            opencode-srv-01:
+              ansible_host: 192.168.178.20
+        home_automation:
+          hosts:
+            rpi01:
+              ansible_host: 192.168.178.4
