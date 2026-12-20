@@ -13,7 +13,7 @@ all:
     # =========================================================================
     lxc-technitium:
       ansible_host: 192.168.178.3
-    lxc-amp:
+    lxc-pelican:
       ansible_host: 192.168.178.40
     lxc-wireguard:
       ansible_host: 192.168.178.45
@@ -92,7 +92,8 @@ all:
         ansible_become: false
       hosts:
         lxc-technitium:
-        lxc-amp:
+        lxc-pelican:
+          ansible_host: 192.168.178.40
         lxc-wireguard:
         lxc-remotely:
         lxc-semaphore:
@@ -132,7 +133,6 @@ all:
     # --- Functional Groups ---
     docker_servers:
       hosts:
-        lxc-amp:
         lxc-wireguard:
         lxc-remotely:
         lxc-semaphore:
