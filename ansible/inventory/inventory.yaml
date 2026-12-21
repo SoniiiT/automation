@@ -117,11 +117,9 @@ all:
     cloud_servers:
       vars:
         ansible_user: root
-        # Jump ueber lxc-wireguard. Keys kommen aus Semaphore host_configs
-        # (IdentityAgent pro Host), daher ProxyJump statt manuellem ProxyCommand,
-        # damit Semaphores generierte ssh_config angewendet wird.
-        ansible_ssh_common_args: >-
-          -o ProxyJump=root@192.168.178.45
+        # Jump ueber lxc-wireguard via ~/.ssh/config auf lxc-semaphore
+        # (Host 10.0.0.x -> ProxyJump root@192.168.178.45). Keys aus dem
+        # ssh-agent. Kein ansible_ssh_common_args, damit die ssh_config greift.
       hosts:
         cloud-srv-01:
         cloud-srv-02:
