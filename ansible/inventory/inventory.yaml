@@ -117,11 +117,8 @@ all:
     cloud_servers:
       vars:
         ansible_user: root
-        # Jump ueber lxc-wireguard. Systemweite ssh-config
-        # (/etc/ssh/ssh_config.d/99-cloud-jump.conf) legt IdentityFiles
-        # (Jump=root-Key, Ziel=vps-Key). ProxyCommand stellt den Tunnel her.
-        ansible_ssh_common_args: >-
-          -o ProxyCommand="ssh -W %h:%p -o StrictHostKeyChecking=accept-new root@192.168.178.45"
+        # Direkt ueber WireGuard (Semaphore-LXC ist Peer im 10.0.0.0/24-Netz,
+        # wg0 auf lxc-semaphore). Kein Jump-Host mehr noetig.
       hosts:
         cloud-srv-01:
         cloud-srv-02:
