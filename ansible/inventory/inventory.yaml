@@ -117,11 +117,9 @@ all:
     cloud_servers:
       vars:
         ansible_user: root
-        # Jump ueber lxc-wireguard. Keys: Jump-Host=root(9), Ziel=vps(11)
-        # via Semaphore host_configs. ProxyCommand stellt die Verbindung
-        # durch den Jump-Host her.
-        ansible_ssh_common_args: >-
-          -o ProxyCommand="ssh -W %h:%p -o StrictHostKeyChecking=accept-new root@192.168.178.45"
+        # Jump ueber lxc-wireguard via ~/.ssh/config im Semaphore-Job-HOME
+        # (Host 10.0.0.x -> ProxyJump root@192.168.178.45). Keys aus dem
+        # ssh-agent (Jump=root, Ziel=vps via host_configs).
       hosts:
         cloud-srv-01:
         cloud-srv-02:
